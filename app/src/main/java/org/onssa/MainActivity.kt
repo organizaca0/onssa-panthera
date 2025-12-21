@@ -212,7 +212,7 @@ class MainActivity : ComponentActivity() {
         checkPermissions()
 
         // Load Theme
-        ThemeManager.loadTheme(this)
+        ThemeManager.loadThemes(this)
 
         setContent {
             MyApplicationTheme {

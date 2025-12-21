@@ -12,45 +12,63 @@ import org.onssa.utils.AppTheme
 import org.onssa.utils.ThemeManager
 
 private val DarkColorScheme = darkColorScheme(
-    primary = OnssaGreen,
-    secondary = OnssaYellow,
-    background = OnssaDarkBackground,
-    surface = OnssaDarkSurface,
-    onPrimary = Color.White,
+    primary = OnssaLightGreen,
+    secondary = OnssaSecondary,
+    background = Color(0xFF1C1C1E),
+    surface = Color(0xFF2C2C2E),
+    onPrimary = Color.Black,
     onSecondary = Color.Black,
     onBackground = Color.White,
     onSurface = Color.White
 )
 
 private val LightColorScheme = lightColorScheme(
-    primary = OnssaGreen,
-    secondary = OnssaYellow,
-    tertiary = Pink40
+    primary = OnssaPrimary,
+    secondary = OnssaSecondary,
+    tertiary = OnssaTertiary,
+    background = Color.White,
+    surface = Color(0xFFF7F7F7),
+    onPrimary = OnssaDarkText,
+    onSecondary = OnssaDarkText,
+    onBackground = OnssaDarkText,
+    onSurface = OnssaDarkText
 )
 
 private val OnssaColorScheme = lightColorScheme(
-    primary = OnssaGreen,
-    secondary = OnssaBlue,
-    tertiary = OnssaRed,
-    background = Color(0xFFF0F4C3), // Light lime/greenish background
-    surface = Color(0xFFE1F5FE),    // Light blueish surface
-    onPrimary = Color.White,
-    onSecondary = Color.White,
-    onTertiary = Color.White
+    primary = OnssaPrimary,
+    secondary = OnssaSecondary,
+    tertiary = OnssaTertiary,
+    background = OnssaBackground,
+    surface = OnssaLightBlue,
+    onPrimary = OnssaDarkText,
+    onSecondary = OnssaDarkText,
+    onTertiary = OnssaDarkText,
+    onBackground = OnssaDarkText,
+    onSurface = OnssaDarkText,
 )
 
 @Composable
 fun MyApplicationTheme(
     content: @Composable () -> Unit
 ) {
-    val appTheme by ThemeManager.currentTheme.collectAsState()
+    val currentThemeName by ThemeManager.currentTheme.collectAsState()
+    val personalizedThemes by ThemeManager.personalizedThemes.collectAsState()
     val isDark = isSystemInDarkTheme()
 
-    val colorScheme = when (appTheme) {
-        AppTheme.LIGHT -> LightColorScheme
-        AppTheme.DARK -> DarkColorScheme
-        AppTheme.ONSSA -> OnssaColorScheme
-        AppTheme.SYSTEM -> if (isDark) DarkColorScheme else LightColorScheme
+    val colorScheme = when {
+        currentThemeName == AppTheme.LIGHT.name -> LightColorScheme
+        currentThemeName == AppTheme.DARK.name -> DarkColorScheme
+        currentThemeName == AppTheme.ONSSA.name -> OnssaColorScheme
+        currentThemeName == AppTheme.SYSTEM.name -> if (isDark) DarkColorScheme else LightColorScheme
+        else -> {
+            personalizedThemes.find { it.name == currentThemeName }?.let {
+                lightColorScheme(
+                    primary = Color(it.primary),
+                    secondary = Color(it.secondary),
+                    tertiary = Color(it.tertiary)
+                )
+            } ?: if (isDark) DarkColorScheme else LightColorScheme
+        }
     }
 
     MaterialTheme(
